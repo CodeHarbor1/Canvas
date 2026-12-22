@@ -264,9 +264,12 @@ canvas {
 <body>
 
 <div class="app">
-
+<div class="row">
+    <button onclick="toggleSettings()">Hide / Show Settings</button>
+    <button onclick="toggleName()">Hide / Show Name</button>
+    <button onclick="togglePicture()">Hide / Show Picture</button>
+</div>
 <header>
-    <h1>🎨 Canvas</h1>
 </header>
 
 <input
@@ -274,13 +277,12 @@ canvas {
     type="text"
     placeholder="Name"
     spellcheck="false"
+    autocorrect="off"
+    autocapitalize="off"
     autocomplete="off"
 >
 
-<div class="row">
-    <button onclick="toggleSettings()">Hide / Show Settings</button>
-    <button onclick="toggleName()">Hide / Show Name</button>
-</div>
+
 
 <div id="toolbar">
     <div id="controls">
@@ -308,6 +310,8 @@ canvas {
                 type="text"
                 value="😀"
                 spellcheck="false"
+                autocorrect="off"
+                autocapitalize="off"
                 autocomplete="off"
             >
 
@@ -324,6 +328,14 @@ canvas {
             </label>
 
             <span class="section-label" id="spellStatus">OFF</span>
+        </div>
+
+        <div class="row">
+            <label class="setting-control">
+                <input type="checkbox" id="autoCorrectToggle">
+                Auto-Correct
+            </label>
+            <span class="section-label" id="autoCorrectStatus">OFF</span>
         </div>
 
         <div class="row">
@@ -419,19 +431,36 @@ function toggleSettings() {
     toolbar.style.display = toolbar.style.display === "none" ? "block" : "none";
 }
 
-function toggleSpellCheck() {
-    spellCheckEnabled = document.getElementById("spellCheckToggle").checked;
+function togglePicture() {
+    const picture = document.getElementById("canvasWrap");
+    picture.style.display = picture.style.display === "none" ? "flex" : "none";
+}
 
-    document.getElementById("nameBox").spellcheck = spellCheckEnabled;
-    document.getElementById("emojiInput").spellcheck = spellCheckEnabled;
+function updateTextSettings() {
+    spellCheckEnabled = document.getElementById("spellCheckToggle").checked;
+    const autoCorrectEnabled = document.getElementById("autoCorrectToggle").checked;
+
+    [document.getElementById("nameBox"), document.getElementById("emojiInput")].forEach(input => {
+        input.spellcheck = spellCheckEnabled;
+        input.setAttribute("autocorrect", autoCorrectEnabled ? "on" : "off");
+        input.setAttribute("autocapitalize", autoCorrectEnabled ? "sentences" : "off");
+    });
 
     document.getElementById("spellStatus").textContent =
         spellCheckEnabled ? "ON" : "OFF";
+
+    document.getElementById("autoCorrectStatus").textContent =
+        autoCorrectEnabled ? "ON" : "OFF";
 }
 
 document.getElementById("spellCheckToggle").addEventListener(
     "change",
-    toggleSpellCheck
+    updateTextSettings
+);
+
+document.getElementById("autoCorrectToggle").addEventListener(
+    "change",
+    updateTextSettings
 );
 
 function updateUI() {
@@ -744,7 +773,7 @@ holdButton("emojiMinus", () => changeEmojiSize(-5));
 holdButton("emojiPlus", () => changeEmojiSize(5));
 
 updateUI();
-toggleSpellCheck();
+updateTextSettings();
 </script>
 
 </body>
