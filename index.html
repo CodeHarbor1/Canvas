@@ -1,1148 +1,751 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#101827">
 
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎨</text></svg>">
-
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 
 <title>Canvas</title>
 
 <style>
-
-body{
-  margin:0;
-  font-family:Arial;
-  text-align:center;
-  background:#f5f5f5;
+:root {
+    --bg:#101827;
+    --panel:#1c293b;
+    --panel2:#243449;
+    --line:#3b4b60;
+    --text:#f4f7fb;
+    --muted:#aab7c8;
+    --accent:#5796e8;
 }
 
-
-#nameBox{
-  width:90%;
-  font-size:100px;
-  text-align:center;
-  margin:10px auto;
-  display:block;
-  box-sizing:border-box;
+* {
+    box-sizing:border-box;
+    -webkit-tap-highlight-color:transparent;
+    -webkit-user-select:none;
+    user-select:none;
 }
 
-
-#toolbar{
-  background:#ddd;
-  padding:10px;
-  font-size:18px;
+input {
+    -webkit-user-select:text;
+    user-select:text;
 }
 
-
-.row{
-  display:flex;
-  justify-content:center;
-  align-items:center;
-  gap:10px;
-  margin:5px 0;
-  flex-wrap:wrap;
+html,body {
+    margin:0;
+    min-height:100%;
+    background:var(--bg);
+    color:var(--text);
+    font-family:Arial,Helvetica,sans-serif;
+    overscroll-behavior:none;
 }
 
-
-#bottomControls{
-  position:fixed;
-  bottom:0;
-  left:0;
-  width:100%;
-  background:#ddd;
-  padding:10px;
-  border-top:2px solid #aaa;
+body {
+    padding:12px;
+    padding-top:max(12px,env(safe-area-inset-top));
+    padding-bottom:190px;
 }
 
-
-#bottomControls .row{
-  display:flex;
-  justify-content:space-evenly;
-  align-items:center;
-  flex-wrap:nowrap;
-  gap:20px;
+button,input {
+    font:inherit;
 }
 
-
-#bottomControls button{
-  flex:1;
-  max-width:220px;
+button {
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:11px 14px;
+    color:var(--text);
+    background:var(--panel2);
+    cursor:pointer;
+    touch-action:manipulation;
+    font-size:14px;
 }
 
-
-button{
-  font-size:18px;
-  padding:5px 10px;
+button:active {
+    transform:scale(.98);
 }
 
-
-input{
-  font-size:18px;
-  padding:5px;
+button:disabled {
+    opacity:.45;
 }
 
-
-#modeIndicator{
-  font-weight:bold;
-  padding:5px 10px;
-  border-radius:5px;
+.app {
+    max-width:850px;
+    margin:0 auto;
 }
 
-
-.drawMode{
-  background:#c8f7c5;
+header {
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:14px;
 }
 
-
-.emojiMode{
-  background:#f7d6c5;
+h1 {
+    font-size:24px;
+    margin:0;
 }
 
-
-canvas{
-  border:2px solid black;
-  touch-action:none;
-  display:block;
-  margin:0 auto;
+#nameBox {
+    width:100%;
+    font-size:clamp(36px,9vw,72px);
+    text-align:center;
+    margin:10px auto 16px;
+    display:block;
+    box-sizing:border-box;
+    background:var(--panel);
+    color:var(--text);
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:10px;
 }
 
+input[type="text"] {
+    background:#111d2c;
+    color:var(--text);
+    border:1px solid var(--line);
+    border-radius:9px;
+    padding:10px;
+}
+
+input[type="color"] {
+    width:48px;
+    height:38px;
+    padding:2px;
+    border:1px solid var(--line);
+    border-radius:8px;
+    background:var(--panel2);
+}
+
+input[type="checkbox"] {
+    width:20px;
+    height:20px;
+    accent-color:var(--accent);
+}
+
+#toolbar {
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:13px;
+    padding:12px;
+    margin-bottom:12px;
+}
+
+.row {
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:9px;
+    margin:8px 0;
+    flex-wrap:wrap;
+}
+
+.section-label {
+    color:var(--muted);
+    font-size:13px;
+}
+
+#modeIndicator {
+    font-weight:bold;
+    padding:7px 12px;
+    border-radius:8px;
+    font-size:13px;
+}
+
+.drawMode {
+    background:#244c3c;
+    color:#a9f0c7;
+}
+
+.emojiMode {
+    background:#62442e;
+    color:#ffcc9d;
+}
+
+.setting-control {
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background:var(--panel2);
+    padding:8px 12px;
+    border-radius:9px;
+    font-size:13px;
+}
+
+#emojiInput {
+    width:120px;
+    text-align:center;
+    background:#111d2c;
+    color:var(--text);
+    border:1px solid var(--line);
+    border-radius:9px;
+    padding:9px;
+}
+
+#canvasWrap {
+    width:100%;
+    display:flex;
+    justify-content:center;
+    overflow:hidden;
+    margin-bottom:15px;
+}
+
+canvas {
+    display:block;
+    background:#ffffff;
+    border:2px solid #52647a;
+    border-radius:8px;
+    touch-action:none;
+    max-width:100%;
+}
+
+#bottomControls {
+    position:fixed;
+    bottom:0;
+    left:0;
+    width:100%;
+    background:#1c293b;
+    border-top:1px solid var(--line);
+    padding:10px;
+    padding-bottom:max(12px,env(safe-area-inset-bottom));
+    z-index:10;
+}
+
+#bottomControls .row {
+    display:flex;
+    justify-content:space-evenly;
+    align-items:center;
+    flex-wrap:nowrap;
+    gap:8px;
+    max-width:850px;
+    margin:7px auto;
+}
+
+#bottomControls button {
+    flex:1;
+    min-width:0;
+    padding:12px 5px;
+    font-size:13px;
+}
+
+.primary {
+    background:#376ba7;
+    border-color:#5288c5;
+}
+
+.danger {
+    color:#ffaaaa;
+}
+
+.hidden {
+    display:none !important;
+}
+
+@media(max-width:450px) {
+    body {
+        padding-left:8px;
+        padding-right:8px;
+    }
+
+    #bottomControls button {
+        font-size:11px;
+        padding:12px 3px;
+    }
+
+    #toolbar button {
+        padding:10px;
+    }
+}
 </style>
-
 </head>
-
 
 <body>
 
+<div class="app">
 
-<input id="nameBox" placeholder="Name">
+<header>
+    <h1>🎨 Canvas</h1>
+</header>
 
+<input
+    id="nameBox"
+    type="text"
+    placeholder="Name"
+    spellcheck="false"
+    autocomplete="off"
+>
 
 <div class="row">
-<button onclick="toggleSettings()">Hide / Show Settings</button>
-<button onclick="toggleName()">Hide / Show Name</button>
+    <button onclick="toggleSettings()">Hide / Show Settings</button>
+    <button onclick="toggleName()">Hide / Show Name</button>
 </div>
-
-
 
 <div id="toolbar">
+    <div id="controls">
 
-<div id="controls">
+        <div class="row">
+            <span id="modeIndicator" class="drawMode">Mode: Drawing</span>
+            <button class="primary" onclick="toggleMode()">Switch Modes</button>
+        </div>
 
+        <div class="row">
+            <span class="section-label">Brush Color</span>
+            <input type="color" id="colorPicker" value="#000000">
 
-<div class="row">
+            <span class="section-label">Brush Size</span>
+            <button id="brushMinus">−</button>
+            <strong id="brushDisplay">5</strong>
+            <button id="brushPlus">+</button>
+        </div>
 
-<span id="modeIndicator" class="drawMode">
-Mode: Drawing
-</span>
+        <div class="row">
+            <span class="section-label">Enter Text / Emoji</span>
 
-<button onclick="toggleMode()">
-Switch Modes
-</button>
+            <input
+                id="emojiInput"
+                type="text"
+                value="😀"
+                spellcheck="false"
+                autocomplete="off"
+            >
 
+            <span class="section-label">Size</span>
+            <button id="emojiMinus">−</button>
+            <strong id="emojiSizeDisplay">25</strong>
+            <button id="emojiPlus">+</button>
+        </div>
+
+        <div class="row">
+            <label class="setting-control">
+                <input type="checkbox" id="spellCheckToggle">
+                Spell Check
+            </label>
+
+            <span class="section-label" id="spellStatus">OFF</span>
+        </div>
+
+        <div class="row">
+            <button onclick="undo()">↶ Undo</button>
+            <button onclick="redo()">↷ Redo</button>
+        </div>
+
+    </div>
 </div>
 
-
-
-
-<div class="row">
-
-Brush Color:
-
-<input type="color" id="colorPicker" value="#000000">
-
-
-Brush Size:
-
-<button id="brushMinus">-</button>
-
-<span id="brushDisplay">5</span>
-
-<button id="brushPlus">+</button>
-
-</div>
-
-
-
-
-
-<div class="row">
-
-Enter:
-
-<input 
-id="emojiInput"
-value="😀"
-style="width:120px;text-align:center;">
-
-
-Size:
-
-<button id="emojiMinus">-</button>
-
-<span id="emojiSizeDisplay">25</span>
-
-<button id="emojiPlus">+</button>
-
-</div>
-
-
-
-
-
-<div class="row">
-
-<button onclick="undo()">Undo</button>
-
-<button onclick="redo()">Redo</button>
-
-</div>
-
-
+<div id="canvasWrap">
+    <canvas id="canvas"></canvas>
 </div>
 
 </div>
-
-
-
-
-<canvas id="canvas"></canvas>
-
-
 
 <div id="bottomControls">
 
+    <div class="row">
+        <button id="cropButton" onclick="toggleCrop()">Auto Crop: ON</button>
+        <button class="primary" onclick="saveImage()">Save as PNG</button>
+    </div>
 
-<div class="row">
-
-<button onclick="toggleCrop()">
-Auto Crop: ON
-</button>
-
-
-<button onclick="saveImage()">
-Save as PNG
-</button>
-
-</div>
-
-
-
-<div class="row">
-
-<button onclick="shareImage()">
-Send / Share
-</button>
-
-
-<button onclick="clearDrawing()">
-Clear Lines
-</button>
-
-
-<button onclick="clearEverything()">
-Clear Everything
-</button>
+    <div class="row">
+        <button onclick="shareImage()">Send / Share</button>
+        <button onclick="clearDrawing()">Clear Lines</button>
+        <button class="danger" onclick="clearEverything()">Clear Everything</button>
+    </div>
 
 </div>
-
-
-</div>
-
-
 
 <script>
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
 
+let drawing = false;
+let emojiMode = false;
 
-let canvas=document.getElementById("canvas");
+let brushSize = 5;
+let emojiSize = 25;
 
-let ctx=canvas.getContext("2d");
+let undoStack = [];
+let redoStack = [];
+let emojiElements = [];
 
+let autoCrop = true;
+let spellCheckEnabled = false;
 
-canvas.width=window.innerWidth;
+const MAX_HISTORY = 50;
 
-canvas.height=window.innerHeight-300;
+function resizeCanvas() {
+    const oldCanvas = document.createElement("canvas");
+    oldCanvas.width = canvas.width;
+    oldCanvas.height = canvas.height;
 
+    if (canvas.width && canvas.height) {
+        oldCanvas.getContext("2d").drawImage(canvas, 0, 0);
+    }
 
+    const width = Math.min(window.innerWidth - 20, 850);
+    const height = Math.max(250, window.innerHeight - 300);
 
-let drawing=false;
+    const newWidth = Math.floor(width);
+    const newHeight = Math.floor(height);
 
-let emojiMode=false;
+    if (canvas.width === newWidth && canvas.height === newHeight) return;
 
+    canvas.width = newWidth;
+    canvas.height = newHeight;
 
-let brushSize=5;
+    if (oldCanvas.width && oldCanvas.height) {
+        ctx.drawImage(
+            oldCanvas,
+            0, 0, oldCanvas.width, oldCanvas.height,
+            0, 0, canvas.width, canvas.height
+        );
+    }
 
-let emojiSize=25;
-
-
-let undoStack=[];
-
-let redoStack=[];
-
-
-let emojiElements=[];
-
-
-
-function toggleName(){
-
-let name=document.getElementById("nameBox");
-
-
-name.style.display =
-name.style.display==="none"
-?"block"
-:"none";
-
+    redrawEmojis();
 }
 
+window.addEventListener("resize", resizeCanvas);
 
+resizeCanvas();
 
-
-function toggleSettings(){
-
-let toolbar=document.getElementById("toolbar");
-
-
-toolbar.style.display =
-toolbar.style.display==="none"
-?"block"
-:"none";
-
+function toggleName() {
+    const name = document.getElementById("nameBox");
+    name.style.display = name.style.display === "none" ? "block" : "none";
 }
 
-
-
-
-
-function updateUI(){
-
-
-document.getElementById("brushDisplay").innerText=brushSize;
-
-
-document.getElementById("emojiSizeDisplay").innerText=emojiSize;
-
-
-
-let indicator=document.getElementById("modeIndicator");
-
-
-
-if(emojiMode){
-
-indicator.innerText="Mode: Emoji/Text";
-
-indicator.className="emojiMode";
-
+function toggleSettings() {
+    const toolbar = document.getElementById("toolbar");
+    toolbar.style.display = toolbar.style.display === "none" ? "block" : "none";
 }
 
-else{
+function toggleSpellCheck() {
+    spellCheckEnabled = document.getElementById("spellCheckToggle").checked;
 
-indicator.innerText="Mode: Drawing";
+    document.getElementById("nameBox").spellcheck = spellCheckEnabled;
+    document.getElementById("emojiInput").spellcheck = spellCheckEnabled;
 
-indicator.className="drawMode";
-
+    document.getElementById("spellStatus").textContent =
+        spellCheckEnabled ? "ON" : "OFF";
 }
 
+document.getElementById("spellCheckToggle").addEventListener(
+    "change",
+    toggleSpellCheck
+);
 
+function updateUI() {
+    document.getElementById("brushDisplay").textContent = brushSize;
+    document.getElementById("emojiSizeDisplay").textContent = emojiSize;
+
+    const indicator = document.getElementById("modeIndicator");
+
+    if (emojiMode) {
+        indicator.textContent = "Mode: Emoji / Text";
+        indicator.className = "emojiMode";
+    } else {
+        indicator.textContent = "Mode: Drawing";
+        indicator.className = "drawMode";
+    }
 }
 
+function toggleMode() {
+    emojiMode = !emojiMode;
+    updateUI();
+}
 
+function changeBrush(value) {
+    brushSize = Math.max(1, Math.min(100, brushSize + value));
+    updateUI();
+}
 
-function toggleMode(){
+function changeEmojiSize(value) {
+    emojiSize = Math.max(5, Math.min(200, emojiSize + value));
+    updateUI();
+}
 
-emojiMode=!emojiMode;
+function saveState() {
+    undoStack.push({
+        image: canvas.toDataURL(),
+        emojis: JSON.parse(JSON.stringify(emojiElements))
+    });
+
+    if (undoStack.length > MAX_HISTORY) {
+        undoStack.shift();
+    }
+
+    redoStack = [];
+}
+
+function drawEmoji(x, y) {
+    const text = document.getElementById("emojiInput").value;
+
+    if (!text.trim()) return;
+
+    emojiElements.push({
+        x,
+        y,
+        text,
+        size: emojiSize
+    });
+
+    redrawEmojis();
+}
+
+function redrawEmojis() {
+    emojiElements.forEach(e => {
+        ctx.font = e.size + "px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#000000";
+        ctx.fillText(e.text, e.x, e.y);
+    });
+}
+
+function clearDrawing() {
+    saveState();
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    redrawEmojis();
+}
+
+function clearEverything() {
+    saveState();
+    emojiElements = [];
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+
+function toggleCrop() {
+    autoCrop = !autoCrop;
+
+    document.getElementById("cropButton").textContent =
+        autoCrop ? "Auto Crop: ON" : "Auto Crop: OFF";
+}
+
+function downloadCanvas(sourceCanvas) {
+    const link = document.createElement("a");
+    link.download = "drawing.png";
+    link.href = sourceCanvas.toDataURL("image/png");
+    link.click();
+}
+
+function saveImage() {
+    if (!autoCrop) {
+        downloadCanvas(canvas);
+        return;
+    }
+
+    const imageData = ctx.getImageData(
+        0, 0, canvas.width, canvas.height
+    );
+
+    const pixels = imageData.data;
+
+    let minX = canvas.width;
+    let minY = canvas.height;
+    let maxX = -1;
+    let maxY = -1;
+
+    for (let y = 0; y < canvas.height; y++) {
+        for (let x = 0; x < canvas.width; x++) {
+            const index = (y * canvas.width + x) * 4;
+
+            if (pixels[index + 3] > 0) {
+                minX = Math.min(minX, x);
+                minY = Math.min(minY, y);
+                maxX = Math.max(maxX, x);
+                maxY = Math.max(maxY, y);
+            }
+        }
+    }
+
+    if (maxX < 0) {
+        alert("Nothing to save");
+        return;
+    }
+
+    const padding = 10;
+
+    minX = Math.max(0, minX - padding);
+    minY = Math.max(0, minY - padding);
+    maxX = Math.min(canvas.width - 1, maxX + padding);
+    maxY = Math.min(canvas.height - 1, maxY + padding);
+
+    const cropWidth = maxX - minX + 1;
+    const cropHeight = maxY - minY + 1;
+
+    const cropCanvas = document.createElement("canvas");
+    cropCanvas.width = cropWidth;
+    cropCanvas.height = cropHeight;
+
+    cropCanvas.getContext("2d").drawImage(
+        canvas,
+        minX, minY, cropWidth, cropHeight,
+        0, 0, cropWidth, cropHeight
+    );
+
+    downloadCanvas(cropCanvas);
+}
+
+async function shareImage() {
+    if (!navigator.share || !navigator.canShare) {
+        alert("Sharing is not supported by this browser. Use Save as PNG instead.");
+        return;
+    }
+
+    canvas.toBlob(async blob => {
+        if (!blob) return;
+
+        const file = new File(
+            [blob],
+            "drawing.png",
+            { type: "image/png" }
+        );
+
+        if (!navigator.canShare({ files: [file] })) {
+            alert("This browser cannot share PNG files.");
+            return;
+        }
+
+        try {
+            await navigator.share({
+                title: "Drawing",
+                files: [file]
+            });
+        } catch (error) {
+            if (error.name !== "AbortError") {
+                alert("Unable to share image.");
+            }
+        }
+    }, "image/png");
+}
+
+function getPosition(e) {
+    const rect = canvas.getBoundingClientRect();
+
+    return {
+        x: (e.clientX - rect.left) * (canvas.width / rect.width),
+        y: (e.clientY - rect.top) * (canvas.height / rect.height)
+    };
+}
+
+function startDrawing(e) {
+    e.preventDefault();
+
+    const position = getPosition(e);
+    saveState();
+
+    if (emojiMode) {
+        drawEmoji(position.x, position.y);
+        return;
+    }
+
+    drawing = true;
+
+    ctx.beginPath();
+    ctx.moveTo(position.x, position.y);
+}
+
+function continueDrawing(e) {
+    if (!drawing || emojiMode) return;
+
+    e.preventDefault();
+
+    const position = getPosition(e);
+
+    ctx.lineWidth = brushSize;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = document.getElementById("colorPicker").value;
+
+    ctx.lineTo(position.x, position.y);
+    ctx.stroke();
+}
+
+function stopDrawing() {
+    drawing = false;
+    ctx.closePath();
+}
+
+canvas.addEventListener("pointerdown", e => {
+    canvas.setPointerCapture(e.pointerId);
+    startDrawing(e);
+});
+
+canvas.addEventListener("pointermove", continueDrawing);
+canvas.addEventListener("pointerup", stopDrawing);
+canvas.addEventListener("pointercancel", stopDrawing);
+
+function restoreState(state) {
+    const img = new Image();
+
+    img.onload = function() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0);
+        emojiElements = state.emojis;
+        redrawEmojis();
+    };
+
+    img.src = state.image;
+}
+
+function undo() {
+    if (undoStack.length === 0) return;
+
+    redoStack.push({
+        image: canvas.toDataURL(),
+        emojis: JSON.parse(JSON.stringify(emojiElements))
+    });
+
+    restoreState(undoStack.pop());
+}
+
+function redo() {
+    if (redoStack.length === 0) return;
+
+    undoStack.push({
+        image: canvas.toDataURL(),
+        emojis: JSON.parse(JSON.stringify(emojiElements))
+    });
+
+    restoreState(redoStack.pop());
+}
+
+function holdButton(id, action) {
+    let timer = null;
+    let held = false;
+
+    const button = document.getElementById(id);
+
+    button.addEventListener("pointerdown", e => {
+        e.preventDefault();
+
+        if (held) return;
+        held = true;
+
+        action();
+
+        timer = setInterval(action, 100);
+    });
+
+    function stop() {
+        held = false;
+        clearInterval(timer);
+    }
+
+    button.addEventListener("pointerup", stop);
+    button.addEventListener("pointerleave", stop);
+    button.addEventListener("pointercancel", stop);
+    button.addEventListener("lostpointercapture", stop);
+}
+
+holdButton("brushMinus", () => changeBrush(-1));
+holdButton("brushPlus", () => changeBrush(1));
+holdButton("emojiMinus", () => changeEmojiSize(-5));
+holdButton("emojiPlus", () => changeEmojiSize(5));
 
 updateUI();
-
-}
-
-
-
-
-function changeBrush(v){
-
-brushSize=Math.max(
-1,
-brushSize+v
-);
-
-updateUI();
-
-}
-
-
-
-
-function changeEmojiSize(v){
-
-emojiSize=Math.max(
-5,
-emojiSize+v
-);
-
-updateUI();
-
-}
-
-
-
-
-function saveState(){
-
-undoStack.push({
-
-image:canvas.toDataURL(),
-
-emojis:JSON.parse(JSON.stringify(emojiElements))
-
-});
-
-
-redoStack=[];
-
-}
-
-function drawEmoji(x,y){
-
-let text=document.getElementById("emojiInput").value;
-
-
-emojiElements.push({
-
-x:x,
-y:y,
-text:text,
-size:emojiSize
-
-});
-
-
-redrawEmojis();
-
-}
-
-
-
-
-function redrawEmojis(){
-
-emojiElements.forEach(e=>{
-
-ctx.font=e.size+"px Arial";
-
-ctx.textAlign="center";
-
-ctx.textBaseline="middle";
-
-ctx.fillText(
-e.text,
-e.x,
-e.y
-);
-
-});
-
-}
-
-
-
-
-
-function clearDrawing(){
-
-saveState();
-
-
-ctx.clearRect(
-0,
-0,
-canvas.width,
-canvas.height
-);
-
-
-redrawEmojis();
-
-}
-
-
-
-
-
-function clearEverything(){
-
-saveState();
-
-
-emojiElements=[];
-
-
-ctx.clearRect(
-0,
-0,
-canvas.width,
-canvas.height
-);
-
-}
-
-
-
-
-
-let autoCrop=true;
-
-
-function toggleCrop(){
-
-autoCrop=!autoCrop;
-
-
-event.target.innerText =
-autoCrop
-?"Auto Crop: ON"
-:"Auto Crop: OFF";
-
-}
-
-
-
-
-
-
-function saveImage(){
-
-
-if(!autoCrop){
-
-let link=document.createElement("a");
-
-link.download="drawing.png";
-
-link.href=canvas.toDataURL("image/png");
-
-link.click();
-
-return;
-
-}
-
-
-
-let imageData=ctx.getImageData(
-0,
-0,
-canvas.width,
-canvas.height
-);
-
-
-let pixels=imageData.data;
-
-
-let minX=canvas.width;
-
-let minY=canvas.height;
-
-let maxX=0;
-
-let maxY=0;
-
-
-
-for(let y=0;y<canvas.height;y++){
-
-for(let x=0;x<canvas.width;x++){
-
-
-let index=(y*canvas.width+x)*4;
-
-
-let alpha=pixels[index+3];
-
-
-if(alpha>0){
-
-if(x<minX)minX=x;
-
-if(x>maxX)maxX=x;
-
-if(y<minY)minY=y;
-
-if(y>maxY)maxY=y;
-
-}
-
-
-}
-
-}
-
-
-
-if(maxX===0 && maxY===0){
-
-alert("Nothing to save");
-
-return;
-
-}
-
-
-
-let cropWidth=maxX-minX+1;
-
-let cropHeight=maxY-minY+1;
-
-
-
-let cropCanvas=document.createElement("canvas");
-
-
-cropCanvas.width=cropWidth;
-
-cropCanvas.height=cropHeight;
-
-
-
-let cropCtx=cropCanvas.getContext("2d");
-
-
-
-cropCtx.drawImage(
-
-canvas,
-
-minX,
-
-minY,
-
-cropWidth,
-
-cropHeight,
-
-0,
-
-0,
-
-cropWidth,
-
-cropHeight
-
-);
-
-
-
-let link=document.createElement("a");
-
-
-link.download="drawing.png";
-
-link.href=cropCanvas.toDataURL("image/png");
-
-link.click();
-
-
-}
-
-
-
-
-
-
-
-async function shareImage(){
-
-
-canvas.toBlob(async blob=>{
-
-
-let file=new File(
-
-[blob],
-
-"drawing.png",
-
-{type:"image/png"}
-
-);
-
-
-
-if(navigator.share){
-
-
-await navigator.share({
-
-title:"",
-
-files:[file]
-
-});
-
-
-}
-
-
-
-});
-
-
-}
-
-
-
-
-
-
-
-
-canvas.addEventListener("mousedown",e=>{
-
-
-saveState();
-
-
-
-if(emojiMode){
-
-drawEmoji(
-e.offsetX,
-e.offsetY
-);
-
-return;
-
-}
-
-
-
-drawing=true;
-
-
-ctx.beginPath();
-
-
-ctx.moveTo(
-e.offsetX,
-e.offsetY
-);
-
-
-});
-
-
-
-
-
-
-canvas.addEventListener("mousemove",e=>{
-
-
-if(!drawing || emojiMode)return;
-
-
-
-ctx.lineWidth=brushSize;
-
-
-ctx.lineCap="round";
-
-
-ctx.strokeStyle=
-document.getElementById("colorPicker").value;
-
-
-
-ctx.lineTo(
-e.offsetX,
-e.offsetY
-);
-
-
-ctx.stroke();
-
-
-
-});
-
-
-
-
-
-canvas.addEventListener(
-"mouseup",
-()=>drawing=false
-);
-
-
-
-
-
-
-
-canvas.addEventListener("touchstart",e=>{
-
-
-e.preventDefault();
-
-
-let rect=canvas.getBoundingClientRect();
-
-
-let t=e.touches[0];
-
-
-let x=t.clientX-rect.left;
-
-let y=t.clientY-rect.top;
-
-
-
-saveState();
-
-
-
-
-if(emojiMode){
-
-
-drawEmoji(
-x,
-y
-);
-
-
-return;
-
-}
-
-
-
-drawing=true;
-
-
-ctx.beginPath();
-
-
-ctx.moveTo(
-x,
-y
-);
-
-
-});
-
-
-
-
-
-
-canvas.addEventListener("touchmove",e=>{
-
-
-e.preventDefault();
-
-
-
-if(!drawing || emojiMode)return;
-
-
-
-let rect=canvas.getBoundingClientRect();
-
-
-
-let t=e.touches[0];
-
-
-let x=t.clientX-rect.left;
-
-let y=t.clientY-rect.top;
-
-
-
-
-ctx.lineWidth=brushSize;
-
-
-ctx.lineCap="round";
-
-
-ctx.strokeStyle=
-document.getElementById("colorPicker").value;
-
-
-
-ctx.lineTo(
-x,
-y
-);
-
-
-ctx.stroke();
-
-
-});
-
-
-
-
-
-
-canvas.addEventListener(
-"touchend",
-()=>drawing=false
-);
-
-
-
-
-
-
-
-
-function restoreState(state){
-
-
-let img=new Image();
-
-
-
-img.onload=function(){
-
-
-ctx.clearRect(
-
-0,
-
-0,
-
-canvas.width,
-
-canvas.height
-
-);
-
-
-
-ctx.drawImage(
-
-img,
-
-0,
-
-0
-
-);
-
-
-
-emojiElements=state.emojis;
-
-
-
-redrawEmojis();
-
-
-
-};
-
-
-
-img.src=state.image;
-
-
-}
-
-
-
-
-
-
-
-
-function undo(){
-
-
-if(undoStack.length===0)return;
-
-
-
-redoStack.push({
-
-
-image:canvas.toDataURL(),
-
-
-emojis:JSON.parse(JSON.stringify(emojiElements))
-
-
-});
-
-
-
-restoreState(
-undoStack.pop()
-);
-
-
-}
-
-
-
-
-
-
-
-function redo(){
-
-
-if(redoStack.length===0)return;
-
-
-
-undoStack.push({
-
-
-image:canvas.toDataURL(),
-
-
-emojis:JSON.parse(JSON.stringify(emojiElements))
-
-
-});
-
-
-
-restoreState(
-redoStack.pop()
-);
-
-
-}
-
-
-
-
-
-
-
-
-
-function holdButton(id,action){
-
-
-let timer;
-
-
-let button=document.getElementById(id);
-
-
-
-button.addEventListener(
-"pointerdown",
-()=>{
-
-
-action();
-
-
-timer=setInterval(
-
-action,
-
-100
-
-);
-
-
-});
-
-
-
-
-button.addEventListener(
-"pointerup",
-()=>{
-
-
-clearInterval(timer);
-
-
-});
-
-
-
-button.addEventListener(
-"pointerleave",
-()=>{
-
-
-clearInterval(timer);
-
-
-});
-
-
-button.addEventListener(
-"pointercancel",
-()=>{
-
-
-clearInterval(timer);
-
-
-});
-
-
-}
-
-
-
-
-
-
-
-holdButton(
-"brushMinus",
-()=>changeBrush(-1)
-);
-
-
-
-holdButton(
-"brushPlus",
-()=>changeBrush(1)
-);
-
-
-
-
-holdButton(
-"emojiMinus",
-()=>changeEmojiSize(-5)
-);
-
-
-
-holdButton(
-"emojiPlus",
-()=>changeEmojiSize(5)
-);
-
-
-
-
-
-updateUI();
-
-
+toggleSpellCheck();
 </script>
 
-
 </body>
-
 </html>
